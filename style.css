@@ -139,3 +139,5 @@ h3{font-size:14px}
   html{scroll-behavior:auto}
   .btn:hover{transform:none}
 }
+.badges{margin:20px 4px 0}
+.badges img{display:block;max-width:150px;height:auto}
