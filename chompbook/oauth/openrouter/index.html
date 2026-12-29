@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Back to Chompbook</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body><main id="main" class="wrap prose">
+<h1 id="h">Returning to Chompbook…</h1>
+<p id="p" class="meta">If the app didn't open by itself, tap the button.</p>
+<p><a id="open" class="btn" href="#">Open Chompbook</a></p>
+<p id="err" class="meta" hidden></p>
+<script>
+// OpenRouter sends the one-time sign-in code here; this page only passes it to the app on this phone.
+// The code is useless without the secret that never left the app (PKCE). Nothing is stored or logged.
+(function () {
+  var ru = /^(ru|uk|be|kk|ky|tg)\b/i.test(navigator.language || "");
+  if (ru) {
+    document.documentElement.lang = "ru";
+    document.title = "Назад в Грызи";
+    document.getElementById("h").textContent = "Возвращаемся в Грызи…";
+    document.getElementById("p").textContent = "Если приложение не открылось само, нажмите кнопку.";
+    document.getElementById("open").textContent = "Открыть Грызи";
+  }
+  var q = location.search;
+  // The Google Play app (online.chompbook.app, 0.19+) comes first: OpenRouter may drop our own `app=` parameter
+  // from the callback, so it can't be relied on. Only when that app isn't installed does Chrome follow the
+  // fallback back here with `legacy=1`, and the page opens the old GitHub build (io.github.helgurkonungson.pes).
+  var PLAY = "online.chompbook.app", OLD = "io.github.helgurkonungson.pes";
+  var legacy = /[?&]legacy=1(&|$)/.test(q);
+  var id = legacy ? OLD : PLAY;
+  var qs = q.replace(/([?&])legacy=1(&|$)/, "$1").replace(/[?&]$/, "");
+  var app = id + "://oauth/openrouter" + qs;
+  var fallback = legacy ? "" : ";S.browser_fallback_url=" + encodeURIComponent(location.origin + location.pathname + (qs ? qs + "&" : "?") + "legacy=1");
+  var intent = "intent://oauth/openrouter" + qs + "#Intent;scheme=" + id + ";package=" + id + fallback + ";end";
+  var android = /Android/i.test(navigator.userAgent);
+  var link = android ? intent : app;
+  document.getElementById("open").href = link;
+  if (window.opener) {
+    // the web version of the app opened this sign-in in a new tab
+    try { window.opener.postMessage({ type: "pes-oauth", url: location.href }, "*"); } catch (e) {}
+    setTimeout(function () { window.close(); }, 300);
+    return;
+  }
+  if (!/[?&](code|error)=/.test(q)) {
+    var e = document.getElementById("err");
+    e.hidden = false;
+    e.textContent = ru ? "Ссылка неполная — начните вход заново в приложении." : "This link is incomplete — start the sign-in again in the app.";
+  }
+  location.replace(link);
+})();
+</script>
+</main></body>
+</html>
